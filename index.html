@@ -36,8 +36,21 @@ $("double").onclick=()=>run(async()=>render((await api("double")).state));\n
 function setTelegram(user,tokenValue){telegramUser=user;telegramIdToken=tokenValue;$("tgStatus").textContent="Telegram hisobingiz ulandi";$("tgProfile").textContent=(user.name||"Foydalanuvchi")+(user.username?" · @"+user.username:"")+" · ID: "+user.id;$("name").value=(user.name||user.username||"O‘yinchi").slice(0,24);$("telegramLogin").style.display="none";$("telegramLogout").style.display="inline-block";localStorage.setItem("bj_tg_id_token",tokenValue);localStorage.setItem("bj_tg_user",JSON.stringify(user))}
 $("telegramLogout").onclick=()=>{telegramIdToken="";telegramUser=null;localStorage.removeItem("bj_tg_id_token");localStorage.removeItem("bj_tg_user");$("tgStatus").textContent="Telegram hisobingiz ulanmagan";$("tgProfile").textContent="";$("telegramLogin").style.display="inline-block";$("telegramLogout").style.display="none"};
 const savedToken=localStorage.getItem("bj_tg_id_token"),savedUser=localStorage.getItem("bj_tg_user");if(savedToken&&savedUser){try{setTelegram(JSON.parse(savedUser),savedToken)}catch{}}
-if(window.Telegram?.Login){window.Telegram.Login.init({client_id:9238753226,scope:["profile"],lang:"en"},async(data)=>{if(data?.error){note("Telegram kirish xatosi: "+data.error);return}if(!data?.id_token){note("Telegram ID token bermadi");return}telegramIdToken=data.id_token;await run(async()=>{const d=await api("telegram_login");setTelegram(d.user,data.id_token)})})}else{$("tgStatus").textContent="Telegram Login kutubxonasi yuklanmadi. Sahifani yangilang."}
-$("telegramLogin").onclick=()=>{if(window.Telegram?.Login)window.Telegram.Login.open();else note("Telegram oynasi hozircha tayyor emas")};
+
+async function handleTelegramLogin(data){
+  if(data?.error){note("Telegram xatosi: "+data.error);return}
+  if(!data?.id_token){note("Telegram ID token bermadi");return}
+  telegramIdToken=data.id_token;
+  try{const d=await api("telegram_login");setTelegram(d.user,data.id_token);note("Telegram hisobingiz muvaffaqiyatli ulandi")}
+  catch(err){telegramIdToken="";note("Kirish xatosi: "+err.message)}
+}
+$("telegramLogin").onclick=()=>{
+  if(!window.Telegram?.Login){note("Telegram oynasi yuklanmadi. Chrome orqali ochib ko‘ring.");return}
+  $("tgStatus").textContent="Telegram oynasi ochilmoqda...";
+  try{
+    window.Telegram.Login.auth({client_id:9238753226,scope:["profile"],lang:"en"},handleTelegramLogin);
+  }catch(err){note("Telegram oynasini ochib bo‘lmadi: "+err.message)}
+};
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-coin]");if(!b)return;run(async()=>render((await api("adjust_coins",{target_player_id:b.dataset.coin,amount:Number(b.dataset.amount)})).state))});
 $("next").onclick=()=>run(async()=>render((await api("next_round")).state));
