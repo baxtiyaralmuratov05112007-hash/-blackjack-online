@@ -15,7 +15,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase=createClient("https://oyticsxeemkoxabqcxwy.supabase.co","sb_publishable_23fjrcJ4Hih1i3uejeyYGg_xOw8nvoa");
 const tgApp=window.Telegram?.WebApp;tgApp?.ready();tgApp?.expand();
-let roomCode="",playerToken="",playerId="",hostToken="",isHost=false,channel=null;\nconst guestId=localStorage.getItem("bj_guest_id")||crypto.randomUUID();localStorage.setItem("bj_guest_id",guestId);\nconst profileName=()=> $("name").value.trim();\nlet avatarData=localStorage.getItem("bj_avatar")||"";\nfunction saveProfile(){localStorage.setItem("bj_name",profileName());localStorage.setItem("bj_avatar",avatarData);$("profileSaved").textContent="Profil saqlandi ✓";$("avatarPreview").src=avatarData||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Ccircle cx=%2740%27 cy=%2740%27 r=%2740%27 fill=%27%235b806e%27/%3E%3Ctext x=%2740%27 y=%2752%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%3F%3C/text%3E%3C/svg%3E";}\n$("name").value=localStorage.getItem("bj_name")||"";
+let roomCode="",playerToken="",playerId="",hostToken="",isHost=false,channel=null;
+const guestId=localStorage.getItem("bj_guest_id")||crypto.randomUUID();localStorage.setItem("bj_guest_id",guestId);
+const profileName=()=> $("name").value.trim();
+let avatarData=localStorage.getItem("bj_avatar")||"";
+function saveProfile(){localStorage.setItem("bj_name",profileName());localStorage.setItem("bj_avatar",avatarData);$("profileSaved").textContent="Profil saqlandi ✓";$("avatarPreview").src=avatarData||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Ccircle cx=%2740%27 cy=%2740%27 r=%2740%27 fill=%27%235b806e%27/%3E%3Ctext x=%2740%27 y=%2752%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%3F%3C/text%3E%3C/svg%3E";}
+$("name").value=localStorage.getItem("bj_name")||"";
 const $=id=>document.getElementById(id),note=t=>$("notice").textContent=t;
 function show(id){["home","lobby","game"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -35,7 +40,8 @@ $("hit").onclick=()=>run(async()=>render((await api("hit")).state));
 $("stand").onclick=()=>run(async()=>render((await api("stand")).state));
 $("double").onclick=()=>run(async()=>render((await api("double")).state));
 
-saveProfile();$("name").addEventListener("input",saveProfile);$("avatarFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>2*1024*1024){note("Avatar 2 MB dan kichik bo‘lsin");return}const reader=new FileReader();reader.onload=()=>{avatarData=String(reader.result);saveProfile()};reader.readAsDataURL(f)});\ndocument.addEventListener("click",e=>{const b=e.target.closest("[data-coin]");if(!b)return;run(async()=>render((await api("adjust_coins",{target_player_id:b.dataset.coin,amount:Number(b.dataset.amount)})).state))});
+saveProfile();$("name").addEventListener("input",saveProfile);$("avatarFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>2*1024*1024){note("Avatar 2 MB dan kichik bo‘lsin");return}const reader=new FileReader();reader.onload=()=>{avatarData=String(reader.result);saveProfile()};reader.readAsDataURL(f)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-coin]");if(!b)return;run(async()=>render((await api("adjust_coins",{target_player_id:b.dataset.coin,amount:Number(b.dataset.amount)})).state))});
 $("next").onclick=()=>run(async()=>render((await api("next_round")).state));
 $("leave").onclick=async()=>{if(channel)await supabase.removeChannel(channel);roomCode="";playerToken="";show("home");$("connection").textContent="Ulanmagan"};
 $("back").onclick=$("leave").onclick;
