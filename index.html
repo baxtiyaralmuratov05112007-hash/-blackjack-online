@@ -32,7 +32,8 @@ $("copy").onclick=()=>navigator.clipboard?.writeText(roomCode).then(()=>note("Xo
 $("start").onclick=()=>run(async()=>render((await api("start_round")).state));
 $("hit").onclick=()=>run(async()=>render((await api("hit")).state));
 $("stand").onclick=()=>run(async()=>render((await api("stand")).state));
-$("double").onclick=()=>run(async()=>render((await api("double")).state));\n
+$("double").onclick=()=>run(async()=>render((await api("double")).state));
+
 function setTelegram(user,tokenValue){telegramUser=user;telegramIdToken=tokenValue;$("tgStatus").textContent="Telegram hisobingiz ulandi";$("tgProfile").textContent=(user.name||"Foydalanuvchi")+(user.username?" · @"+user.username:"")+" · ID: "+user.id;$("name").value=(user.name||user.username||"O‘yinchi").slice(0,24);$("telegramLogin").style.display="none";$("telegramLogout").style.display="inline-block";localStorage.setItem("bj_tg_id_token",tokenValue);localStorage.setItem("bj_tg_user",JSON.stringify(user))}
 $("telegramLogout").onclick=()=>{telegramIdToken="";telegramUser=null;localStorage.removeItem("bj_tg_id_token");localStorage.removeItem("bj_tg_user");$("tgStatus").textContent="Telegram hisobingiz ulanmagan";$("tgProfile").textContent="";$("telegramLogin").style.display="inline-block";$("telegramLogout").style.display="none"};
 const savedToken=localStorage.getItem("bj_tg_id_token"),savedUser=localStorage.getItem("bj_tg_user");if(savedToken&&savedUser){try{setTelegram(JSON.parse(savedUser),savedToken)}catch{}}
